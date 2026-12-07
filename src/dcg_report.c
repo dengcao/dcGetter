@@ -195,6 +195,12 @@ void render_text(sbuf_t *b, const info_t *info, int quiet, int show_v6)
         sbuf_puts(b, "\n");
     }
 
+    if (quiet && info->wan_ip[0]) {
+        sbuf_printf(b, "外网 IP: %s\n", info->wan_ip);
+    } else if (!quiet && info->wan_ip[0]) {
+        sbuf_printf(b, "外网 IP  : %s\n\n", info->wan_ip);
+    }
+
     sbuf_puts(b, "【IP 地址】\n");
     if (info->nic_count == 0)
         sbuf_puts(b, "  未检测到可用网卡\n");
@@ -262,6 +268,7 @@ void render_kv(sbuf_t *b, const info_t *info)
     sbuf_printf(b, "os=%s\n", info->os);
     sbuf_printf(b, "arch=%s\n", info->arch);
     sbuf_printf(b, "time=%s\n", info->generated);
+    sbuf_printf(b, "wan_ip=%s\n", info->wan_ip);
     sbuf_printf(b, "machine_id=%s\n", info->machine_id);
     sbuf_printf(b, "machine_id_full=%s\n", info->machine_id_full);
 
@@ -313,6 +320,7 @@ void render_json(sbuf_t *b, const info_t *info, int show_v6)
     json_kv(b, 2, "os", info->os, 1);
     json_kv(b, 2, "arch", info->arch, 1);
     json_kv(b, 2, "time", info->generated, 1);
+    json_kv(b, 2, "wan_ip", info->wan_ip, 1);
     json_kv(b, 2, "machine_id", info->machine_id, 1);
     json_kv(b, 2, "machine_id_full", info->machine_id_full, 1);
 
@@ -371,7 +379,8 @@ void render_json(sbuf_t *b, const info_t *info, int show_v6)
             (info->nic_count > 0 && info->nics[0].n4 > 0) ? info->nics[0].ipv4[0] : "",
             1);
     json_kv(b, 4, "mac", info->nic_count > 0 ? info->nics[0].mac : "", 1);
-    json_kv(b, 4, "disk_serial", info->disk_count > 0 ? info->disks[0].serial : "", 0);
+    json_kv(b, 4, "disk_serial", info->disk_count > 0 ? info->disks[0].serial : "", 1);
+    json_kv(b, 4, "wan_ip", info->wan_ip, 0);
     sbuf_puts(b, "  }\n}\n");
 }
 
@@ -400,6 +409,10 @@ int render_one(sbuf_t *b, const info_t *info, const char *key)
     }
     if (!strcmp(key, "disk") || !strcmp(key, "disk_serial")) {
         sbuf_printf(b, "%s\n", info->disk_count > 0 ? info->disks[0].serial : "");
+        return 1;
+    }
+    if (!strcmp(key, "wan") || !strcmp(key, "wan_ip")) {
+        sbuf_printf(b, "%s\n", info->wan_ip);
         return 1;
     }
     if (!strcmp(key, "host")) { sbuf_printf(b, "%s\n", info->host); return 1; }

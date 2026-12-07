@@ -1,7 +1,7 @@
 # dcGetter
 
-**Get the local IP address, NIC MAC address and disk serial number — then copy
-it all to the clipboard in one keystroke.**
+**Get the LAN IP, public IP, NIC MAC addresses and disk serial numbers — then
+copy it all to the clipboard in one keystroke.**
 
 GUI and command line · Single binary · No install · **Fully offline** · No network
 
@@ -20,9 +20,10 @@ three pieces of machine identity:
 
 | Item | Detail |
 | --- | --- |
-| **IP address** | IPv4 / IPv6 of every adapter, with the primary one marked |
-| **MAC address** | Physical adapter MAC, loopback / virtual / VPN filtered out |
-| **Disk serial** | Factory serial, model, bus type and capacity of each physical disk |
+| **LAN IP** | Address of the primary adapter |
+| **Public IP** | Egress address, **fetched automatically only when online**; offline shows the LAN IP alone |
+| **Adapter MAC** | **Every physical adapter**, each with its own MAC, name and IP |
+| **Disk serial** | **Every disk**, each with its own serial, model, bus and capacity |
 
 These are the most common "machine fingerprint" for software licensing, device
 binding, asset inventory and IT registration. dcGetter collects all three and
@@ -75,13 +76,44 @@ patched afterwards:
 
 1. Download `dcGetter-gui.exe` from
    [Releases](https://github.com/dengcao/dcGetter/releases).
-2. Double-click. Three cards show the values:
-   - the **复制** button on each card copies just that one value;
-   - **复制全部** copies a full report including every adapter and the
-     machine id;
-   - **刷新** re-reads the machine, **另存为** exports UTF-8 text;
+2. Double-click. Four cards show the values:
+
+   | Card | Content |
+   | --- | --- |
+   | LAN IP address | Address of the primary adapter |
+   | Public IP address | Egress address; shows "not connected" when offline |
+   | Network adapter | **All adapters, one row each**: MAC, name, per-adapter IP |
+   | Disk serial number | **All disks, one row each**: serial, model, bus, size |
+
+   - when the content exceeds the window, **a scrollbar appears on the
+     right**; scroll with the wheel, by dragging the thumb, or with
+     arrows / PgUp / PgDn / Home / End;
+   - row spacing is fixed and generous — it never gets squeezed into
+     overlapping text on a small laptop screen, the area scrolls instead;
+   - the **Copy** button on each card copies just that card;
+   - **Copy all** copies a full report including every adapter and machine id;
+   - **Refresh** re-reads the machine, **Save as** exports UTF-8 text;
+   - **Settings** toggles nothing but language and network status;
+   - **EN / 中文** switches the interface language instantly, no restart;
    - shortcuts: `Ctrl+C` copy all, `F5` refresh, `Esc` close;
-   - the **官网** and **GitHub** links at the bottom open in the browser.
+   - the **官网**, **GitHub** and **Gitee** links at the bottom open in your browser.
+
+### Bilingual interface
+
+Chinese and English strings ship in the binary; the **EN / 中文** button
+switches instantly.  System-provided strings (adapter names, OS name) are left
+untouched: Windows already localises them and re-translating would make them
+stop matching `ipconfig`.
+
+### Online and offline behaviour
+
+| Network state | Behaviour |
+| --- | --- |
+| **Online** | The LAN IP is shown as usual and a background thread looks up the public IP, **never blocking the UI** |
+| **Offline** | Only the LAN IP is shown; the public-IP card says "not connected" instead of failing |
+
+**The command line version stays offline unless `--wan` is passed**, so on an
+air-gapped machine it provably sends nothing.
 
 The window is drawn with plain Win32 + GDI, **deliberately avoiding the
 comctl32 v6 theme dependency**, so it looks the same from XP through 11
@@ -159,11 +191,12 @@ JSON:
 | `-h` | `--help` | show help |
 | `-V` | `--version` | show version |
 | **`-y`** | **`--copy` / `--clip`** | **copy the result to the clipboard** |
+| **`-w`** | **`--wan`** | **look up the public IP (the only network call; off by default)** |
 | `-q` | `--quiet` | only IP / MAC / disk serial |
 | `-j` | `--json` | JSON output (UTF-8) |
 | `-c` | `--csv` / `--kv` | `key=value` output |
 | `-m` | `--machine-id` | machine id only |
-| `-k` | `--key NAME` | one field: `ip` `mac` `disk` `host` `os` `arch` `id` |
+| `-k` | `--key NAME` | one field: `ip` `wan` `mac` `disk` `host` `os` `arch` `id` |
 | `-4` | `--no-ipv6` | hide IPv6 |
 | `-g` | `--gbk` | force GBK output |
 | `-o` | `--output FILE` | write to file (UTF-8) |

@@ -21,10 +21,11 @@
 
 NAME     := dcGetter
 VERSION  := 1.0.0
-COMMON   := src/main.c src/dcg_util.c src/dcg_report.c
+COMMON   := src/main.c src/dcg_util.c src/dcg_report.c src/dcg_wan.c
 WIN_SRC  := $(COMMON) src/dcg_win32.c
 LNX_SRC  := $(COMMON) src/dcg_linux.c
-GUI_SRC  := src/dcg_gui.c src/dcg_util.c src/dcg_report.c src/dcg_win32.c
+GUI_SRC  := src/dcg_gui.c src/dcg_i18n.c src/dcg_util.c src/dcg_report.c \
+            src/dcg_win32.c src/dcg_wan.c
 
 DIST     := dist
 BUILDDIR := build
@@ -77,7 +78,7 @@ STD   := -std=c99
 
 # XP is subsystem 5.1.  Anything newer and the loader refuses to start it.
 PE_XP := -Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,1
-WIN_LIBS := -lws2_32 -liphlpapi -lole32
+WIN_LIBS := -lws2_32 -liphlpapi -lole32 -lwininet
 # GUI build additionally needs GDI/USER/ComDlg/Shell (all present on XP).
 GUI_LIBS := -lgdi32 -luser32 -lcomdlg32 -lshell32
 WIN_DEFS := -D_WIN32_WINNT=0x0600 -DWINVER=0x0600 -D_WIN32_IE=0x0600

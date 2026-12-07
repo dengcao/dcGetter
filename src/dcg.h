@@ -67,6 +67,7 @@ typedef struct {
     char generated[24];
     char machine_id[32];            /* short id, group formatted          */
     char machine_id_full[72];       /* full sha-256 hex                   */
+    char wan_ip[64];                /* public IP, empty when offline      */
     int  nic_count;
     nic_t  nics[MAX_NICS];
     int  disk_count;
@@ -118,5 +119,16 @@ int    plat_collect(info_t *info);
 
 /* Copy UTF-8 text to the system clipboard. Returns 1 on success. */
 int    plat_clipboard_put(const char *utf8);
+
+/* ---- public IP lookup (dcg_wan.c) ------------------------------------ */
+/*
+ * The ONLY function in the program that opens a network connection.
+ * Returns 1 and fills out with a dotted quad, or 0 when unreachable - which
+ * on an air-gapped machine is the expected result, not an error.
+ */
+int    dcg_wan_ip(char *out, size_t outsz, int timeout_ms);
+
+/* 1 when the machine appears to have a route to the internet. */
+int    dcg_wan_available(void);
 
 #endif /* DCG_H */

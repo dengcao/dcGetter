@@ -60,7 +60,7 @@ int main(int argc, char **argv)
     info_t info;
     sbuf_t out;
     int    as_json = 0, as_kv = 0, quiet = 0, show_v6 = 1;
-    int    want_copy = 0, mode = DCG_OUT_AUTO;
+    int    want_copy = 0, mode = DCG_OUT_AUTO, want_wan = 0;
     const char *one_key = NULL;
     const char *out_file = NULL;
     FILE  *fp = stdout;
@@ -107,6 +107,8 @@ int main(int argc, char **argv)
             quiet = 1;
         } else if (!strcmp(a, "-y") || !strcmp(a, "--copy") || !strcmp(a, "--clip")) {
             want_copy = 1;
+        } else if (!strcmp(a, "-w") || !strcmp(a, "--wan")) {
+            want_wan = 1;
         } else if (!strcmp(a, "-4") || !strcmp(a, "--no-ipv6")) {
             show_v6 = 0;
         } else if (!strcmp(a, "-g") || !strcmp(a, "--gbk")) {
@@ -136,6 +138,20 @@ int main(int argc, char **argv)
     plat_collect(&info);
     dcg_now_string(info.generated, sizeof(info.generated));
     dcg_machine_id(&info);
+
+    /*
+     * The public address is the only network access in the whole program, so
+     * it stays strictly opt-in on the command line: without --wan the tool is
+     * provably offline, which matters when it runs on an air-gapped machine.
+     */
+    {
+        char wan[64];
+        wan[0] = '\0';
+        if (want_wan && dcg_wan_ip(wan, sizeof(wan), 2500))
+            dcg_copy(info.wan_ip, sizeof(info.wan_ip), wan);
+        else
+            info.wan_ip[0] = '\0';
+    }
 
     sbuf_init(&out);
 
